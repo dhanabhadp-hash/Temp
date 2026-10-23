@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ระบบติดตามอุณหภูมิและความชื้นสัมพัทธ์ ห้องยา - รพ.สบปราบ</title>
+<meta name="description" content="แดชบอร์ดติดตามอุณหภูมิและความชื้นสัมพัทธ์ของคลังยา ตู้เย็น และตู้แช่แข็งวัคซีน กลุ่มงานเภสัชกรรมฯ โรงพยาบาลสบปราบ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E40AF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+<script>
+/* ตั้งธีมก่อนวาดหน้า กันภาพกะพริบ */
+try { var t = localStorage.getItem('tmd:theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<style>
+/* ===== Design tokens (WCAG AAA: ตัวอักษรทุกคู่สี ≥ 7:1) ===== */
+:root {
+  color-scheme: light;
+  --bg: #F5F6F8; --surface: #FFFFFF; --surface-2: #F2F4F8;
+  --text: #1B1F27; --muted: #3F4A5C;
+  --border: #D0D5DD; --border-strong: #667085;
+  --accent: #1E40AF; --accent-text: #FFFFFF; --accent-soft: #E3EAFB;
+  --ok: #0B5D3B; --ok-soft: #E6F4EC;
+  --bad: #951A12; --bad-soft: #FEF3F2;
+  --s1: #1E40AF; --s2: #9A3412;
+  --band: rgba(11, 93, 59, .10);
+  --shadow: 0 2px 12px rgba(16, 24, 40, .06);
+  --radius: .5rem;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "Leelawadee UI", "Noto Sans Thai", "Sarabun", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12151A; --surface: #1B1F26; --surface-2: #252A33;
+    --text: #F2F4F7; --muted: #C0C6D0;
+    --border: #3A414D; --border-strong: #98A2B3;
+    --accent: #9DB7FF; --accent-text: #0F1A3D; --accent-soft: #1F2A4D;
+    --ok: #7DD3A8; --ok-soft: #14301F;
+    --bad: #FDA29B; --bad-soft: #3A1A17;
+    --s1: #93B4FF; --s2: #FDBA74;
+    --band: rgba(125, 211, 168, .12);
+    --shadow: 0 2px 12px rgba(0, 0, 0, .35);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12151A; --surface: #1B1F26; --surface-2: #252A33;
+  --text: #F2F4F7; --muted: #C0C6D0;
+  --border: #3A414D; --border-strong: #98A2B3;
+  --accent: #9DB7FF; --accent-text: #0F1A3D; --accent-soft: #1F2A4D;
+  --ok: #7DD3A8; --ok-soft: #14301F;
+  --bad: #FDA29B; --bad-soft: #3A1A17;
+  --s1: #93B4FF; --s2: #FDBA74;
+  --band: rgba(125, 211, 168, .12);
+  --shadow: 0 2px 12px rgba(0, 0, 0, .35);
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font); }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 1rem; top: -4rem; z-index: 500; background: var(--accent); color: var(--accent-text); padding: .75rem 1rem; border-radius: var(--radius); font-weight: 600; text-decoration: none; }
+.skip:focus { top: 1rem; }
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.25em; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ===== Layout ===== */
+.topbar { border-bottom: 1px solid var(--border); background: var(--surface); }
+.topbar-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
+.brand { display: flex; align-items: center; gap: .75rem; color: var(--text); text-decoration: none; }
+.brand .icon { width: 2rem; height: 2rem; color: var(--accent); }
+.brand strong { display: block; font-weight: 700; line-height: 1.3; }
+.brand small { display: block; color: var(--muted); font-size: .875rem; line-height: 1.3; }
+main { display: block; outline: none; }
+.stack { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); padding-block: clamp(1.5rem, 3vw, 2.5rem); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); align-items: start; }
+.row-a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: stretch; }
+.row-b { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; align-items: stretch; }
+@media (max-width: 767px) {
+  .wrap { padding: 0 1rem; }
+  .hero, .row-a, .row-b { grid-template-columns: minmax(0, 1fr); }
+  .brand small { display: none; }
+}
+
+/* ===== Cards ===== */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: .75rem; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.25; font-weight: 700; }
+h2 { font-size: 1.25rem; line-height: 1.35; font-weight: 700; }
+.lead { margin-top: .75rem; max-width: 72ch; color: var(--muted); }
+.status { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; font-size: .875rem; font-weight: 500; min-height: 1.5rem; }
+.status[data-kind="ok"] { color: var(--ok); }
+.status[data-kind="warn"], .status[data-kind="error"] { color: var(--bad); }
+.hero-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* ===== Buttons / Inputs ===== */
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; min-width: 44px; padding: 0 1rem; border-radius: var(--radius); font-weight: 600; cursor: pointer; border: 1.5px solid transparent; transition: transform 200ms ease-out, box-shadow 200ms ease-out, filter 200ms ease-out; }
+.btn-primary { background: var(--accent); color: var(--accent-text); }
+.btn-primary:hover { filter: brightness(.92); box-shadow: 0 4px 12px rgba(16, 24, 40, .18); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .6; cursor: progress; }
+@media (prefers-reduced-motion: no-preference) { .btn:hover { transform: scale(1.03); } .btn:active { transform: translateY(1px); } }
+.controls .ctl-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 767px) { .controls .ctl-grid { grid-template-columns: minmax(0, 1fr); } }
+.field label { display: block; margin-bottom: .375rem; font-size: .875rem; font-weight: 500; letter-spacing: .01em; }
+select { width: 100%; min-height: 48px; padding: 0 .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); }
+
+/* ===== Overview ===== */
+.ov-list { display: grid; gap: .25rem; }
+.ov-item { width: 100%; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: .75rem; min-height: 44px; padding: .375rem .625rem; background: transparent; border: 1px solid transparent; border-radius: var(--radius); text-align: left; cursor: pointer; }
+.ov-item:hover { background: var(--surface-2); }
+.ov-item[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.ov-name { font-weight: 500; overflow-wrap: anywhere; }
+.ov-meter { height: .5rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.ov-meter > span { display: block; height: 100%; background: var(--ok); }
+.ov-meter.has-bad > span { background: var(--bad); }
+.ov-val { display: inline-flex; align-items: center; gap: .375rem; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+.ov-val.ok { color: var(--ok); } .ov-val.bad { color: var(--bad); } .ov-val.none { color: var(--muted); }
+@media (max-width: 480px) { .ov-item { grid-template-columns: minmax(0, 1fr) auto; } .ov-meter { display: none; } }
+
+/* ===== KPI ===== */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.kpi { padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); min-width: 0; }
+.kpi dt { display: flex; align-items: center; gap: .375rem; font-size: .875rem; font-weight: 500; color: var(--muted); }
+.kpi-val { margin-top: .25rem; font: 700 1.75rem/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.kpi-val .unit { font-size: .875rem; font-weight: 500; color: var(--muted); }
+.kpi-hint { margin-top: .25rem; font-size: .8125rem; color: var(--muted); }
+.kpi.is-bad { border-color: var(--bad); background: var(--bad-soft); }
+.kpi.is-bad .kpi-val { color: var(--bad); }
+.kpi-foot { margin-top: 1rem; }
+
+/* ===== Charts ===== */
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-bottom: .5rem; font-size: .875rem; }
+.legend li { display: inline-flex; align-items: center; gap: .5rem; }
+.legend svg { overflow: visible; }
+.chart { position: relative; height: 280px; border-radius: var(--radius); }
+@media (min-width: 768px) { .chart { height: 320px; } }
+.chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart-tip { position: absolute; z-index: 100; pointer-events: none; min-width: 9rem; padding: .5rem .75rem; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: var(--shadow); font-size: .8125rem; line-height: 1.5; }
+.chart-tip[hidden] { display: none; }
+.chart-tip b { display: block; margin-bottom: .125rem; }
+.chart-tip .bad { color: var(--bad); font-weight: 700; }
+.ch-grid { stroke: var(--border); stroke-width: 1; }
+.ch-axis { stroke: var(--border-strong); stroke-width: 1; }
+.ch-tick { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+.ch-band { fill: var(--band); }
+.ch-limit { stroke: var(--ok); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.ch-limit-label { fill: var(--ok); font-size: 11px; font-weight: 600; font-family: var(--font); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.ch-line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.ch-line.s1, .sw-s1 { stroke: var(--s1); } .ch-line.s2, .sw-s2 { stroke: var(--s2); stroke-dasharray: 7 4; }
+.pt-s1 { fill: var(--s1); } .pt-s2 { fill: var(--s2); }
+.pt-oor { fill: var(--surface); stroke: var(--bad); stroke-width: 2.5; }
+.ch-cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* ===== Excursions ===== */
+.exc-list { display: grid; gap: .5rem; max-height: 320px; overflow: auto; padding-right: .25rem; }
+.exc-item { padding: .625rem .75rem; border: 1px solid var(--bad); border-left-width: 5px; border-radius: var(--radius); background: var(--bad-soft); }
+.exc-top { display: flex; justify-content: space-between; gap: .5rem; font-size: .875rem; color: var(--text); }
+.exc-val { margin-top: .125rem; display: flex; align-items: center; gap: .375rem; font-weight: 700; color: var(--bad); }
+.exc-sub { font-size: .8125rem; color: var(--text); }
+
+/* ===== Empty / Notice ===== */
+.empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; min-height: 8rem; padding: 1.5rem; text-align: center; color: var(--muted); }
+.empty .icon { width: 2.25rem; height: 2.25rem; }
+.empty strong { color: var(--text); }
+.empty.ok .icon { color: var(--ok); }
+.chart-empty { position: absolute; inset: 0; }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .875rem 1rem; border: 1px solid var(--bad); border-left-width: 5px; border-radius: var(--radius); background: var(--bad-soft); color: var(--text); }
+.notice[hidden] { display: none; }
+.notice .icon { color: var(--bad); }
+.notice p { flex: 1 1 18rem; }
+
+/* ===== Table ===== */
+.table-scroll { position: relative; overflow: auto; max-height: 640px; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .9375rem; }
+th, td { padding: .625rem .875rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); font-weight: 700; font-size: .875rem; }
+tbody tr:hover { background: var(--surface-2); }
+tbody tr.is-bad { background: var(--bad-soft); }
+td.v { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.v.bad { color: var(--bad); font-weight: 700; }
+.badge { display: inline-flex; align-items: center; gap: .375rem; padding: .125rem .625rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; border: 1px solid currentColor; }
+.badge.ok { color: var(--ok); background: var(--ok-soft); }
+.badge.bad { color: var(--bad); background: var(--bad-soft); }
+.badge.none { color: var(--muted); }
+.sent-note { display: block; font-size: .75rem; font-weight: 500; color: var(--muted); }
+
+/* ===== Skeleton (ไม่ใช้ spinner) ===== */
+.sk { position: relative; overflow: hidden; background: var(--surface-2); border-radius: var(--radius); }
+.sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(128, 138, 158, .22), transparent); transform: translateX(-100%); }
+@media (prefers-reduced-motion: no-preference) { .sk::after { animation: shimmer 1.4s infinite; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+.sk-row { height: 44px; margin-bottom: .25rem; }
+.sk-kpi { height: 92px; }
+.sk-chart { height: 100%; }
+.sk-line { height: 1rem; margin: .5rem 0; }
+
+/* ===== Entry motion (transform/opacity เท่านั้น, ปิดเมื่อผู้ใช้ตั้ง reduced motion) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { animation: rise 480ms ease-out both; animation-delay: calc(var(--i, 0) * 100ms); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./">
+      <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+      <span><strong>ห้องยา โรงพยาบาลสบปราบ</strong><small>กลุ่มงานเภสัชกรรมฯ</small></span>
+    </a>
+    <button id="themeBtn" class="btn btn-ghost" type="button">
+      <svg class="icon" aria-hidden="true"><use id="themeIc" href="#i-moon"/></svg><span id="themeTxt">โหมดมืด</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" aria-busy="true">
+<div class="wrap stack">
+
+  <section class="hero" aria-labelledby="h1">
+    <div class="reveal" style="--i:0">
+      <h1 id="h1">ระบบติดตามอุณหภูมิและความชื้นสัมพัทธ์</h1>
+      <p class="lead">ติดตามค่าของคลังยา ห้องจ่ายยา ตู้เย็น และตู้แช่แข็งวัคซีนเทียบกับเกณฑ์ที่กำหนด บันทึกวันละ 2 รอบ (08:00 และ 15:00) หากพบค่านอกเกณฑ์ ระบบจะส่งแจ้งเตือนทาง LINE</p>
+      <p id="status" class="status" role="status" aria-live="polite" data-kind="loading">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="statusTxt">กำลังโหลดข้อมูล</span>
+      </p>
+      <div class="hero-actions">
+        <button id="refreshBtn" class="btn btn-primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>รีเฟรชข้อมูล</button>
+      </div>
+    </div>
+
+    <section class="card reveal" style="--i:1" aria-labelledby="ovH">
+      <div class="card-head">
+        <h2 id="ovH">ภาพรวมทุกจุดในเดือนที่เลือก</h2>
+        <p id="ovSum" class="small muted"></p>
+      </div>
+      <ul id="ovList" class="ov-list"></ul>
+    </section>
+  </section>
+
+  <section class="card controls reveal" style="--i:2" aria-labelledby="ctlH">
+    <h2 id="ctlH" class="sr-only">เลือกจุดและช่วงเวลา</h2>
+    <form id="controls" onsubmit="return false">
+      <div class="ctl-grid">
+        <div class="field"><label for="selLoc">จุดที่ / พื้นที่ตรวจวัด</label><select id="selLoc"></select></div>
+        <div class="field"><label for="selYear">ปี (ค.ศ.)</label><select id="selYear"></select></div>
+        <div class="field"><label for="selMonth">เดือน</label>
+          <select id="selMonth">
+            <option value="01">มกราคม</option><option value="02">กุมภาพันธ์</option><option value="03">มีนาคม</option>
+            <option value="04">เมษายน</option><option value="05">พฤษภาคม</option><option value="06">มิถุนายน</option>
+            <option value="07">กรกฎาคม</option><option value="08">สิงหาคม</option><option value="09">กันยายน</option>
+            <option value="10">ตุลาคม</option><option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <div class="row-a">
+    <section class="card reveal" style="--i:3" aria-labelledby="kpiH">
+      <div class="card-head"><h2 id="kpiH">ค่าเฉลี่ยของเดือน</h2></div>
+      <dl id="kpis" class="kpis"></dl>
+      <p id="kpiFoot" class="kpi-foot small muted"></p>
+    </section>
+    <section class="card reveal" style="--i:4" aria-labelledby="tH">
+      <div class="card-head"><h2 id="tH">อุณหภูมิ เช้า เทียบ บ่าย</h2><span class="small muted">หน่วย °C รายวัน</span></div>
+      <ul id="legT" class="legend"></ul>
+      <div id="chT" class="chart" tabindex="0" role="group" aria-label="กราฟอุณหภูมิ"></div>
+    </section>
+  </div>
+
+  <div class="row-b">
+    <section class="card reveal" style="--i:5" aria-labelledby="hH">
+      <div class="card-head"><h2 id="hH">ความชื้นสัมพัทธ์ เช้า เทียบ บ่าย</h2><span class="small muted">หน่วย % รายวัน</span></div>
+      <ul id="legH" class="legend"></ul>
+      <div id="chH" class="chart" tabindex="0" role="group" aria-label="กราฟความชื้นสัมพัทธ์"></div>
+    </section>
+    <section class="card reveal" style="--i:6" aria-labelledby="eH">
+      <div class="card-head"><h2 id="eH">ค่านอกเกณฑ์</h2><span id="eCount" class="small muted"></span></div>
+      <div id="excBox"></div>
+    </section>
+  </div>
+
+  <section class="card reveal" style="--i:7" aria-labelledby="tbH">
+    <div class="card-head"><h2 id="tbH">ตารางบันทึกประจำเดือน</h2><span id="tbSub" class="small muted"></span></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="tbH">
+      <table>
+        <caption class="sr-only">ตารางค่าอุณหภูมิและความชื้นที่บันทึกรายวัน ของจุดที่เลือก</caption>
+        <thead>
+          <tr>
+            <th scope="col">วันที่</th><th scope="col">จุดบันทึก</th>
+            <th scope="col">อุณหภูมิ 08:00</th><th scope="col">ความชื้น 08:00</th>
+            <th scope="col">อุณหภูมิ 15:00</th><th scope="col">ความชื้น 15:00</th>
+            <th scope="col">ผู้บันทึก</th><th scope="col">สถานะ</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer><div class="wrap"><p>ข้อมูลอัปเดตอัตโนมัติ เกณฑ์อ้างอิงจากการตั้งค่าของระบบ แถวที่ซ้ำกัน (วันที่และจุดเดียวกัน) จะถูกข้ามในการแสดงผล</p></div></footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ======================== ค่าคงที่ ======================== */
+  var API = '/api/data';
+  var MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  var DEFAULT_LOCATIONS = [
+    { name: 'คลังยาและเวชภัณฑ์', type: 'room', minT: 20, maxT: 25, minH: 45, maxH: 60 },
+    { name: 'ห้องจ่ายยา', type: 'room', minT: 20, maxT: 25, minH: 45, maxH: 60 },
+    { name: 'พื้นที่สำรองยา', type: 'room', minT: 20, maxT: 25, minH: 45, maxH: 60 },
+    { name: 'ตู้เย็น OPD 1', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้เย็น OPD 2', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้เย็นกลุ่มเวช', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้เย็น Stock', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้เย็น Stock 2', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้เย็นวัคซีน', type: 'fridge', minT: 2, maxT: 8, minH: '', maxH: '' },
+    { name: 'ตู้แช่แข็งVaccine', type: 'freezer', minT: -25, maxT: -15, minH: '', maxH: '' },
+    { name: 'ตู้แช่แข็งVaccine (กลุ่มเวช)', type: 'freezer', minT: -25, maxT: -15, minH: '', maxH: '' }
+  ];
+  var READINGS = [
+    { key: 'temp08', metric: 'T', time: '08:00', label: 'อุณหภูมิ 08:00' },
+    { key: 'humid08', metric: 'H', time: '08:00', label: 'ความชื้น 08:00' },
+    { key: 'temp15', metric: 'T', time: '15:00', label: 'อุณหภูมิ 15:00' },
+    { key: 'humid15', metric: 'H', time: '15:00', label: 'ความชื้น 15:00' }
+  ];
+  var CACHE_PREFIX = 'tmd:v2:';
+
+  var state = { locations: DEFAULT_LOCATIONS, rows: [], year: '', month: '', loc: '', duplicates: 0, updatedAt: null, source: '' };
+  var loadSeq = 0;
+  var prefetched = {};
+
+  /* ======================== ตัวช่วย ======================== */
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function icon(name) { return '<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-' + name + '"/></svg>'; }
+  function isNum(v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); }
+  function fmt(v) { return Number(v).toFixed(1); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function currentYM() { var d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); }
+  function getRule(name) { for (var i = 0; i < state.locations.length; i++) if (state.locations[i].name === name) return state.locations[i]; return null; }
+  function limitsFor(rule, metric) {
+    if (!rule) return null;
+    var min = metric === 'T' ? rule.minT : rule.minH, max = metric === 'T' ? rule.maxT : rule.maxH;
+    return isNum(min) && isNum(max) ? { min: Number(min), max: Number(max) } : null;
+  }
+  function unitOf(metric) { return metric === 'T' ? '°C' : '%'; }
+
+  /* ตรวจค่านอกเกณฑ์ของแถวหนึ่ง → Map(key → {dir, delta, reading}) */
+  function evaluateRow(item, rule) {
+    var out = new Map();
+    if (!rule) return out;
+    READINGS.forEach(function (rd) {
+      var v = item[rd.key], lim = limitsFor(rule, rd.metric);
+      if (!isNum(v) || !lim) return;
+      v = Number(v);
+      if (v > lim.max) out.set(rd.key, { dir: 'high', delta: Math.round((v - lim.max) * 10) / 10, reading: rd, lim: lim });
+      else if (v < lim.min) out.set(rd.key, { dir: 'low', delta: Math.round((lim.min - v) * 10) / 10, reading: rd, lim: lim });
+    });
+    return out;
+  }
+
+  function dedupeRows(rows) {
+    var seen = Object.create(null), out = [];
+    rows.forEach(function (r) {
+      var k = r.date + '|' + r.location;
+      if (seen[k]) return;
+      seen[k] = 1; out.push(r);
+    });
+    return { rows: out, removed: rows.length - out.length };
+  }
+
+  /* ======================== ธีม ======================== */
+  function currentTheme() {
+    var a = document.documentElement.getAttribute('data-theme');
+    return a || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+  function paintThemeBtn() {
+    var dark = currentTheme() === 'dark';
+    $('themeIc').setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    $('themeTxt').textContent = dark ? 'โหมดสว่าง' : 'โหมดมืด';
+  }
+  $('themeBtn').addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('tmd:theme', next); } catch (e) {}
+    paintThemeBtn();
+  });
+  paintThemeBtn();
+
+  /* ======================== สถานะ / แจ้งเตือน ======================== */
+  function setStatus(kind, text) {
+    var el = $('status');
+    el.setAttribute('data-kind', kind);
+    el.querySelector('svg').innerHTML = '<use href="#i-' + (kind === 'ok' ? 'check' : kind === 'warn' || kind === 'error' ? 'alert' : 'clock') + '"/>';
+    $('statusTxt').textContent = text;
+  }
+  function showNotice(msg) {
+    var n = $('notice');
+    n.innerHTML = icon('alert') + '<p><strong>โหลดข้อมูลไม่สำเร็จ</strong><br>' + esc(msg) + '</p><button type="button" class="btn btn-ghost" id="retryBtn">ลองอีกครั้ง</button>';
+    n.hidden = false;
+    $('retryBtn').addEventListener('click', function () { load(true); });
+  }
+  function hideNotice() { var n = $('notice'); n.hidden = true; n.innerHTML = ''; }
+
+  /* ======================== Skeleton ======================== */
+  function showSkeleton() {
+    $('main').setAttribute('aria-busy', 'true');
+    var i, h = '';
+    for (i = 0; i < 6; i++) h += '<li class="sk sk-row"></li>';
+    $('ovList').innerHTML = h;
+    $('ovSum').textContent = '';
+    h = ''; for (i = 0; i < 4; i++) h += '<div class="sk sk-kpi"></div>';
+    $('kpis').innerHTML = h; $('kpiFoot').textContent = '';
+    $('chT').innerHTML = '<div class="sk sk-chart"></div>';
+    $('chH').innerHTML = '<div class="sk sk-chart"></div>';
+    $('legT').innerHTML = ''; $('legH').innerHTML = '';
+    $('excBox').innerHTML = '<div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line"></div>';
+    $('eCount').textContent = '';
+    h = ''; for (i = 0; i < 6; i++) h += '<tr><td colspan="8"><div class="sk sk-line"></div></td></tr>';
+    $('tbody').innerHTML = h; $('tbSub').textContent = '';
+  }
+
+  /* ======================== ตัวควบคุม ======================== */
+  function buildControls() {
+    var now = new Date(), cy = now.getFullYear(), y, h = '';
+    for (y = cy; y >= 2025; y--) h += '<option value="' + y + '">' + y + '</option>';
+    $('selYear').innerHTML = h;
+  }
+  function fillLocations() {
+    var h = '';
+    state.locations.forEach(function (l) { h += '<option value="' + esc(l.name) + '">' + esc(l.name) + '</option>'; });
+    $('selLoc').innerHTML = h;
+    if (!getRule(state.loc)) state.loc = state.locations[0].name;
+    $('selLoc').value = state.loc;
+  }
+  function syncUrl() {
+    try {
+      var p = new URLSearchParams();
+      p.set('loc', state.loc); p.set('year', state.year); p.set('month', state.month);
+      history.replaceState(null, '', '?' + p.toString());
+    } catch (e) {}
+  }
+  function readUrl() {
+    var p = new URLSearchParams(location.search), now = new Date();
+    var y = p.get('year'), m = p.get('month');
+    state.year = /^\d{4}$/.test(y || '') && Number(y) >= 2025 && Number(y) <= now.getFullYear() ? y : String(now.getFullYear());
+    state.month = /^(0[1-9]|1[0-2])$/.test(m || '') ? m : pad2(now.getMonth() + 1);
+    state.loc = p.get('loc') || DEFAULT_LOCATIONS[0].name;
+  }
+  $('selLoc').addEventListener('change', function () { state.loc = this.value; syncUrl(); renderAll(); });
+  $('selYear').addEventListener('change', function () { state.year = this.value; syncUrl(); load(false); });
+  $('selMonth').addEventListener('change', function () { state.month = this.value; syncUrl(); load(false); });
+  $('refreshBtn').addEventListener('click', function () { load(true); });
+  $('ovList').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-loc]');
+    if (!b) return;
+    state.loc = b.getAttribute('data-loc'); $('selLoc').value = state.loc; syncUrl(); renderAll();
+  });
+
+  /* ======================== แคชในเครื่อง ======================== */
+  function lkey(y, m) { return CACHE_PREFIX + y + '-' + m; }
+  function readLocal(y, m) { try { var s = localStorage.getItem(lkey(y, m)); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function writeLocal(y, m, payload) {
+    try {
+      localStorage.setItem(lkey(y, m), JSON.stringify({ t: Date.now(), payload: payload }));
+      var keys = [], i;
+      for (i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(CACHE_PREFIX) === 0) keys.push(k); }
+      if (keys.length > 8) { keys.sort(); keys.slice(0, keys.length - 8).forEach(function (k2) { localStorage.removeItem(k2); }); }
+    } catch (e) {}
+  }
+
+  /* ======================== ดึงข้อมูล (timeout + retry) ======================== */
+  async function fetchMonth(y, m, manual, seq) {
+    var url = API + '?year=' + y + '&month=' + m, timeouts = [15000, 20000], lastErr = null;
+    for (var i = 0; i < timeouts.length; i++) {
+      var ctrl = new AbortController(), timer = setTimeout(function () { ctrl.abort(); }, timeouts[i]);
+      try {
+        var res = await fetch(url, { signal: ctrl.signal, cache: manual ? 'no-cache' : 'default', headers: { Accept: 'application/json' } });
+        var data = await res.json().catch(function () { return null; });
+        if (res.ok && data && Array.isArray(data.rows)) return data;
+        lastErr = new Error((data && data.error) || ('เซิร์ฟเวอร์ตอบกลับผิดปกติ (HTTP ' + res.status + ')'));
+        lastErr.fatal = res.status >= 400 && res.status < 500; // พารามิเตอร์ผิด ไม่ต้องลองซ้ำ
+      } catch (e) {
+        lastErr = e.name === 'AbortError' ? new Error('เซิร์ฟเวอร์ตอบสนองช้าเกินไป') : e;
+      } finally { clearTimeout(timer); }
+      if (lastErr && lastErr.fatal) throw lastErr;
+      if (seq !== loadSeq) throw new Error('superseded');
+      if (i < timeouts.length - 1) await sleep(700);
+    }
+    throw lastErr || new Error('ไม่ทราบสาเหตุ');
+  }
+
+  function applyPayload(payload, source) {
+    var clean = dedupeRows(payload.rows || []);
+    state.rows = clean.rows; state.duplicates = clean.removed;
+    if (Array.isArray(payload.locations) && payload.locations.length) {
+      var changed = JSON.stringify(payload.locations) !== JSON.stringify(state.locations);
+      state.locations = payload.locations;
+      if (changed || !$('selLoc').options.length) fillLocations();
+    }
+    state.updatedAt = payload.updatedAt || null; state.source = source;
+    hideNotice();
+    renderAll();
+    $('main').setAttribute('aria-busy', 'false');
+  }
+
+  function statusText(prefix) {
+    var t = state.updatedAt ? new Date(state.updatedAt) : new Date();
+    var hhmm = t.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    return prefix + 'ข้อมูลเดือน' + MONTHS[Number(state.month) - 1] + ' ' + state.year + ' | อัปเดตล่าสุด ' + hhmm + ' น.' + (state.duplicates ? ' | ข้ามแถวซ้ำ ' + state.duplicates + ' แถว' : '');
+  }
+
+  async function load(manual) {
+    var y = state.year, m = state.month, seq = ++loadSeq, past = (y + '-' + m) < currentYM();
+    var cached = manual ? null : readLocal(y, m);
+    $('refreshBtn').disabled = true;
+    if (cached) {
+      applyPayload(cached.payload, 'cache');
+      var age = Date.now() - cached.t;
+      if ((past && age < 3600000) || age < 60000) { setStatus('ok', statusText('')); $('refreshBtn').disabled = false; prefetch(); return; }
+      setStatus('loading', 'แสดงข้อมูลที่บันทึกไว้ กำลังอัปเดตเบื้องหลัง');
+    } else {
+      showSkeleton(); setStatus('loading', 'กำลังโหลดข้อมูล');
+    }
+    try {
+      var data = await fetchMonth(y, m, manual, seq);
+      if (seq !== loadSeq) return;
+      writeLocal(y, m, data);
+      applyPayload(data, 'network');
+      setStatus('ok', statusText(''));
+      prefetch();
+    } catch (err) {
+      if (seq !== loadSeq || (err && err.message === 'superseded')) return;
+      if (cached) { setStatus('warn', 'อัปเดตไม่สำเร็จ แสดงข้อมูลที่บันทึกไว้ล่าสุด'); }
+      else {
+        state.rows = []; state.updatedAt = null; renderAll(); $('main').setAttribute('aria-busy', 'false');
+        setStatus('error', 'โหลดข้อมูลไม่สำเร็จ'); showNotice(err && err.message || 'ไม่ทราบสาเหตุ');
+      }
+    } finally { if (seq === loadSeq) $('refreshBtn').disabled = false; }
+  }
+
+  /* โหลดเดือนก่อนหน้าไว้ล่วงหน้าตอนว่าง → สลับเดือนแล้วเห็นทันที */
+  function prefetch() {
+    var y = Number(state.year), m = Number(state.month) - 1;
+    if (m === 0) { m = 12; y -= 1; }
+    var pm = pad2(m), py = String(y), key = py + '-' + pm;
+    if (y < 2025 || prefetched[key]) return;
+    prefetched[key] = true;
+    var run = function () { fetch(API + '?year=' + py + '&month=' + pm).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && Array.isArray(d.rows)) writeLocal(py, pm, d); }).catch(function () {}); };
+    (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(run);
+  }
+
+  /* ======================== การแสดงผล ======================== */
+  function renderAll() {
+    var rule = getRule(state.loc);
+    var rows = state.rows.filter(function (r) { return r.location === state.loc; });
+    rows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    renderOverview();
+    renderKpis(rows, rule);
+    renderCharts(rows, rule);
+    renderExcursions(rows, rule);
+    renderTable(rows, rule);
+  }
+
+  function renderOverview() {
+    var stats = {}, totalBad = 0, totalRead = 0;
+    state.locations.forEach(function (l) { stats[l.name] = { total: 0, bad: 0, days: 0 }; });
+    state.rows.forEach(function (r) {
+      var s = stats[r.location], rule = getRule(r.location);
+      if (!s) return;
+      s.days++;
+      READINGS.forEach(function (rd) { if (isNum(r[rd.key]) && limitsFor(rule, rd.metric)) s.total++; });
+      s.bad += evaluateRow(r, rule).size;
+    });
+    var h = '';
+    state.locations.forEach(function (l) {
+      var s = stats[l.name], pct = s.total ? Math.round(100 * (s.total - s.bad) / s.total) : 0;
+      totalBad += s.bad; totalRead += s.total;
+      var val = !s.total ? '<span class="ov-val none">ไม่มีข้อมูล</span>'
+        : s.bad ? '<span class="ov-val bad">' + icon('alert') + s.bad + ' ค่านอกเกณฑ์</span>'
+        : '<span class="ov-val ok">' + icon('check') + 'ปกติทั้งหมด</span>';
+      h += '<li><button type="button" class="ov-item" data-loc="' + esc(l.name) + '" aria-pressed="' + (l.name === state.loc) + '">'
+        + '<span class="ov-name">' + esc(l.name) + '</span>'
+        + '<span class="ov-meter' + (s.bad ? ' has-bad' : '') + '" aria-hidden="true"><span style="width:' + (s.total ? pct : 0) + '%"></span></span>'
+        + val + '</button></li>';
+    });
+    $('ovList').innerHTML = h;
+    $('ovSum').textContent = totalRead ? 'ค่านอกเกณฑ์รวม ' + totalBad + ' จาก ' + totalRead + ' ค่า' : 'ยังไม่มีข้อมูลในเดือนนี้';
+  }
+
+  function renderKpis(rows, rule) {
+    var h = '';
+    READINGS.forEach(function (rd) {
+      var vals = rows.map(function (r) { return r[rd.key]; }).filter(isNum).map(Number);
+      var lim = limitsFor(rule, rd.metric), avg = vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
+      var bad = avg !== null && lim && (avg < lim.min || avg > lim.max);
+      var hint = lim ? 'เกณฑ์ ' + lim.min + ' ถึง ' + lim.max + ' ' + unitOf(rd.metric) : (rd.metric === 'H' ? 'จุดนี้ไม่มีเกณฑ์ความชื้น' : '');
+      h += '<div class="kpi' + (bad ? ' is-bad' : '') + '"><dt>' + icon(rd.metric === 'T' ? 'thermo' : 'drop') + esc(rd.label.replace(' ', ' เฉลี่ย ')) + '</dt>'
+        + '<dd class="kpi-val">' + (avg === null ? '<span aria-label="ไม่มีข้อมูล">-</span>' : fmt(avg) + ' <span class="unit">' + unitOf(rd.metric) + '</span>') + '</dd>'
+        + '<dd class="kpi-hint">' + esc(hint) + '</dd></div>';
+    });
+    $('kpis').innerHTML = h;
+    $('kpiFoot').textContent = rows.length ? 'บันทึกแล้ว ' + rows.length + ' วัน ในเดือน' + MONTHS[Number(state.month) - 1] + ' ' + state.year : 'ไม่มีบันทึกของจุดนี้ในเดือนที่เลือก';
+  }
+
+  /* ---------- กราฟ SVG (ไม่พึ่งไลบรารีภายนอก) ---------- */
+  function niceStep(raw) {
+    var p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+
+  function legendHtml(limit, unit) {
+    var h = '<li><svg width="30" height="12" aria-hidden="true"><line class="ch-line s1 sw-s1" x1="0" x2="30" y1="6" y2="6" style="stroke-width:2.5"/><circle class="pt-s1" cx="15" cy="6" r="3.5"/></svg>เช้า 08:00 (เส้นทึบ วงกลม)</li>'
+      + '<li><svg width="30" height="12" aria-hidden="true"><line class="sw-s2" x1="0" x2="30" y1="6" y2="6" style="stroke-width:2.5"/><rect class="pt-s2" x="11.5" y="2.5" width="7" height="7" rx="1"/></svg>บ่าย 15:00 (เส้นประ สี่เหลี่ยม)</li>';
+    if (limit) h += '<li><svg width="30" height="12" aria-hidden="true"><rect class="ch-band" x="0" y="1" width="30" height="10"/><line class="ch-limit" x1="0" x2="30" y1="1" y2="1"/><line class="ch-limit" x1="0" x2="30" y1="11" y2="11"/></svg>ช่วงเกณฑ์ปกติ ' + limit.min + ' ถึง ' + limit.max + ' ' + unit + '</li>';
+    h += '<li><svg width="14" height="14" viewBox="-7 -7 14 14" aria-hidden="true"><path class="pt-oor" d="M0 -5.5 L5.5 0 L0 5.5 L-5.5 0 Z"/></svg>ค่านอกเกณฑ์</li>';
+    return h;
+  }
+
+  function drawChart(el, cfg) {
+    el._cfg = cfg;
+    var W = Math.max(280, el.clientWidth), H = Math.max(220, el.clientHeight);
+    var m = { l: 46, r: 14, t: 14, b: 30 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.labels.length;
+    var lo = Infinity, hi = -Infinity, any = false;
+    cfg.series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null && v !== undefined) { any = true; lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    if (!any || !n) { el._geo = null; el.innerHTML = '<div class="empty chart-empty">' + icon(cfg.emptyIcon || 'db') + '<strong>' + esc(cfg.emptyTitle || 'ไม่มีข้อมูล') + '</strong><span>' + esc(cfg.emptyText || '') + '</span></div>'; el.setAttribute('aria-label', cfg.name + ': ' + (cfg.emptyTitle || 'ไม่มีข้อมูล')); return; }
+    if (cfg.limit) { lo = Math.min(lo, cfg.limit.min); hi = Math.max(hi, cfg.limit.max); }
+    if (lo === hi) { lo -= 1; hi += 1; }
+    var step = niceStep((hi - lo) * 1.1 / 4), d0 = Math.floor((lo - (hi - lo) * 0.04) / step) * step, d1 = Math.ceil((hi + (hi - lo) * 0.04) / step) * step;
+    var xAt = function (i) { return m.l + (i + 0.5) * iw / n; };
+    var yAt = function (v) { return m.t + ih - (v - d0) / (d1 - d0) * ih; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" aria-hidden="true" focusable="false">', t;
+    for (t = d0; t <= d1 + step / 2; t += step) {
+      var yy = yAt(t).toFixed(1);
+      s += '<line class="ch-grid" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ch-tick" x="' + (m.l - 8) + '" y="' + (Number(yy) + 4) + '" text-anchor="end">' + (Math.round(t * 100) / 100) + '</text>';
+    }
+    s += '<line class="ch-axis" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '"/>';
+    var every = Math.max(1, Math.ceil(26 / (iw / n)));
+    cfg.labels.forEach(function (lb, i) { if (i % every === 0) s += '<text class="ch-tick" x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(lb) + '</text>'; });
+    if (cfg.limit) {
+      var y1 = yAt(cfg.limit.max), y2 = yAt(cfg.limit.min);
+      s += '<rect class="ch-band" x="' + m.l + '" y="' + y1.toFixed(1) + '" width="' + iw + '" height="' + (y2 - y1).toFixed(1) + '"/>'
+        + '<line class="ch-limit" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y1.toFixed(1) + '" y2="' + y1.toFixed(1) + '"/><line class="ch-limit" x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>'
+        + '<text class="ch-limit-label" x="' + (m.l + iw - 4) + '" y="' + (y1 - 5).toFixed(1) + '" text-anchor="end">สูงสุด ' + cfg.limit.max + '</text>'
+        + '<text class="ch-limit-label" x="' + (m.l + iw - 4) + '" y="' + (y2 + 14).toFixed(1) + '" text-anchor="end">ต่ำสุด ' + cfg.limit.min + '</text>';
+    }
+    var r = iw / n < 14 ? 3 : 4, oor = 0;
+    cfg.series.forEach(function (sr, si) {
+      var d = '', pen = false;
+      sr.values.forEach(function (v, i) { if (v === null || v === undefined) { pen = false; return; } d += (pen ? ' L ' : ' M ') + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); pen = true; });
+      s += '<path class="ch-line s' + (si + 1) + '" d="' + d + '"/>';
+    });
+    cfg.series.forEach(function (sr, si) {
+      sr.values.forEach(function (v, i) {
+        if (v === null || v === undefined) return;
+        var x = xAt(i), y = yAt(v), bad = cfg.limit && (v > cfg.limit.max || v < cfg.limit.min);
+        if (bad) { oor++; s += '<path class="pt-oor" d="M' + x.toFixed(1) + ' ' + (y - 7).toFixed(1) + ' L' + (x + 7).toFixed(1) + ' ' + y.toFixed(1) + ' L' + x.toFixed(1) + ' ' + (y + 7).toFixed(1) + ' L' + (x - 7).toFixed(1) + ' ' + y.toFixed(1) + ' Z"/>'; }
+        else if (si === 0) s += '<circle class="pt-s1" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/>';
+        else s += '<rect class="pt-s2" x="' + (x - r).toFixed(1) + '" y="' + (y - r).toFixed(1) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" rx="1"/>';
+      });
+    });
+    s += '<line class="ch-cursor" id="cur-' + el.id + '" y1="' + m.t + '" y2="' + (m.t + ih) + '" visibility="hidden"/></svg><div class="chart-tip" id="tip-' + el.id + '" hidden></div>';
+    el.innerHTML = s;
+    el._geo = { m: m, iw: iw, ih: ih, n: n, W: W, xAt: xAt };
+    var all = []; cfg.series.forEach(function (sr) { sr.values.forEach(function (v) { if (v !== null && v !== undefined) all.push(v); }); });
+    el.setAttribute('aria-label', cfg.name + ' ' + n + ' วัน ต่ำสุด ' + fmt(Math.min.apply(null, all)) + ' สูงสุด ' + fmt(Math.max.apply(null, all)) + ' ' + cfg.unit + (cfg.limit ? ' ค่านอกเกณฑ์ ' + oor + ' ค่า ใช้ปุ่มลูกศรซ้ายขวาเพื่ออ่านรายวัน' : ' ใช้ปุ่มลูกศรซ้ายขวาเพื่ออ่านรายวัน'));
+    if (el._idx !== undefined && el._idx >= 0 && el._idx < n && el._kbd) showAt(el, el._idx);
+  }
+
+  function showAt(el, idx) {
+    var g = el._geo, cfg = el._cfg; if (!g) return;
+    el._idx = idx;
+    var x = g.xAt(idx), cur = document.getElementById('cur-' + el.id), tip = document.getElementById('tip-' + el.id);
+    cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.setAttribute('visibility', 'visible');
+    var h = '<b>' + esc(cfg.full[idx]) + '</b>';
+    cfg.series.forEach(function (sr, si) {
+      var v = sr.values[idx], bad = v !== null && v !== undefined && cfg.limit && (v > cfg.limit.max || v < cfg.limit.min);
+      h += '<div>' + esc(sr.name) + ': ' + (v === null || v === undefined ? 'ไม่มีข้อมูล' : '<span class="' + (bad ? 'bad' : '') + '">' + fmt(v) + ' ' + esc(cfg.unit) + (bad ? ' (นอกเกณฑ์)' : '') + '</span>') + '</div>';
+    });
+    tip.innerHTML = h; tip.hidden = false;
+    var tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(g.W - tw, x + 12 > g.W - tw ? x - tw - 12 : x + 12)) + 'px'; tip.style.top = (g.m.t + 6) + 'px';
+    tip.setAttribute('aria-live', el._kbd ? 'polite' : 'off');
+  }
+  function hideAt(el) {
+    var cur = document.getElementById('cur-' + el.id), tip = document.getElementById('tip-' + el.id);
+    if (cur) cur.setAttribute('visibility', 'hidden'); if (tip) tip.hidden = true;
+  }
+  function bindChart(el) {
+    el.addEventListener('pointermove', function (e) {
+      el._kbd = false; var g = el._geo; if (!g) return;
+      var rect = el.getBoundingClientRect(), x = e.clientX - rect.left;
+      var i = Math.floor((x - g.m.l) / (g.iw / g.n)); if (i < 0 || i >= g.n) return hideAt(el);
+      showAt(el, i);
+    });
+    el.addEventListener('pointerleave', function () { if (!el._kbd) hideAt(el); });
+    el.addEventListener('keydown', function (e) {
+      var g = el._geo; if (!g) return;
+      var i = el._idx === undefined || el._idx < 0 ? -1 : el._idx;
+      if (e.key === 'ArrowRight') i = Math.min(g.n - 1, i + 1); else if (e.key === 'ArrowLeft') i = Math.max(0, i < 0 ? 0 : i - 1);
+      else if (e.key === 'Home') i = 0; else if (e.key === 'End') i = g.n - 1; else if (e.key === 'Escape') { hideAt(el); return; } else return;
+      e.preventDefault(); el._kbd = true; showAt(el, i);
+    });
+    el.addEventListener('blur', function () { el._kbd = false; hideAt(el); });
+  }
+
+  var chartInput = null;
+  function renderCharts(rows, rule) {
+    var labels = rows.map(function (r) { return r.date.split('-')[2] || r.date; });
+    var full = rows.map(function (r) { return r.date; });
+    var limT = limitsFor(rule, 'T'), limH = limitsFor(rule, 'H');
+    function num(k) { return rows.map(function (r) { return isNum(r[k]) ? Number(r[k]) : null; }); }
+    var noRows = !rows.length;
+    chartInput = {
+      T: { name: 'กราฟอุณหภูมิ', unit: '°C', labels: labels, full: full, limit: limT, series: [{ name: 'เช้า 08:00', values: num('temp08') }, { name: 'บ่าย 15:00', values: num('temp15') }], emptyTitle: 'ไม่มีข้อมูลในเดือนนี้', emptyText: 'ลองเลือกเดือนหรือจุดอื่น', emptyIcon: 'db' },
+      H: { name: 'กราฟความชื้นสัมพัทธ์', unit: '%', labels: labels, full: full, limit: limH, series: [{ name: 'เช้า 08:00', values: num('humid08') }, { name: 'บ่าย 15:00', values: num('humid15') }],
+        emptyTitle: noRows ? 'ไม่มีข้อมูลในเดือนนี้' : 'จุดนี้ไม่มีการวัดความชื้น', emptyText: noRows ? 'ลองเลือกเดือนหรือจุดอื่น' : 'ตู้เย็นและตู้แช่แข็งวัดเฉพาะอุณหภูมิ', emptyIcon: noRows ? 'db' : 'drop' }
+    };
+    $('legT').innerHTML = legendHtml(limT, '°C'); $('legH').innerHTML = limH || !noRows && rows.some(function (r) { return isNum(r.humid08) || isNum(r.humid15); }) ? legendHtml(limH, '%') : '';
+    drawChart($('chT'), chartInput.T); drawChart($('chH'), chartInput.H);
+  }
+  var ro = window.ResizeObserver ? new ResizeObserver(function () {
+    if (ro._raf) cancelAnimationFrame(ro._raf);
+    ro._raf = requestAnimationFrame(function () { ['chT', 'chH'].forEach(function (id) { var el = $(id); if (el._cfg && el._geo && Math.abs(el.clientWidth - el._geo.W) > 1) drawChart(el, el._cfg); }); });
+  }) : null;
+
+  function renderExcursions(rows, rule) {
+    var items = [];
+    rows.forEach(function (r) { evaluateRow(r, rule).forEach(function (info, key) { items.push({ date: r.date, info: info, value: r[key] }); }); });
+    $('eCount').textContent = rows.length ? items.length + ' ค่า' : '';
+    if (!rows.length) { $('excBox').innerHTML = '<div class="empty">' + icon('db') + '<strong>ไม่มีข้อมูล</strong><span>ไม่พบบันทึกของจุดนี้ในเดือนที่เลือก</span></div>'; return; }
+    if (!items.length) { $('excBox').innerHTML = '<div class="empty ok">' + icon('check') + '<strong>ไม่พบค่านอกเกณฑ์</strong><span>ทุกค่าที่บันทึกอยู่ในเกณฑ์ปกติของจุดนี้ในเดือนที่เลือก</span></div>'; return; }
+    var h = '<ol class="exc-list">';
+    items.forEach(function (it) {
+      var rd = it.info.reading, u = unitOf(rd.metric);
+      h += '<li class="exc-item"><div class="exc-top"><span class="num">' + esc(it.date) + '</span><span>' + esc(rd.label) + '</span></div>'
+        + '<div class="exc-val num">' + icon(it.info.dir === 'high' ? 'up' : 'down') + esc(fmt(it.value)) + ' ' + u + '</div>'
+        + '<div class="exc-sub">' + (it.info.dir === 'high' ? 'สูงกว่าเกณฑ์ ' : 'ต่ำกว่าเกณฑ์ ') + it.info.delta + ' ' + u + ' (เกณฑ์ ' + it.info.lim.min + ' ถึง ' + it.info.lim.max + ' ' + u + ')</div></li>';
+    });
+    $('excBox').innerHTML = h + '</ol>';
+  }
+
+  function renderTable(rows, rule) {
+    $('tbSub').textContent = rows.length ? rows.length + ' แถว' : '';
+    if (!rows.length) { $('tbody').innerHTML = '<tr><td colspan="8"><div class="empty">' + icon('db') + '<strong>ไม่พบข้อมูลบันทึก</strong><span>ไม่มีข้อมูลของจุดนี้ในเดือนที่เลือก</span></div></td></tr>'; return; }
+    var h = '';
+    rows.forEach(function (r) {
+      var bad = evaluateRow(r, rule), st = String(r.status || '-'), normal = st === 'NORMAL' || st === '-', alerted = st === 'ALERT';
+      function cell(key, unit) {
+        var v = r[key], info = bad.get(key);
+        if (!isNum(v)) return '<td class="v">-</td>';
+        if (!info) return '<td class="v num">' + fmt(v) + ' ' + unit + '</td>';
+        return '<td class="v num bad">' + icon(info.dir === 'high' ? 'up' : 'down') + fmt(v) + ' ' + unit + '<span class="sr-only"> ' + (info.dir === 'high' ? 'สูงกว่าเกณฑ์' : 'ต่ำกว่าเกณฑ์') + '</span></td>';
+      }
+      var badge;
+      if (bad.size) badge = '<span class="badge bad">' + icon('alert') + 'นอกเกณฑ์</span>' + (alerted ? '<span class="sent-note">แจ้ง LINE แล้ว</span>' : '');
+      else if (!normal) badge = '<span class="badge bad">' + icon('alert') + esc(alerted ? 'แจ้งเตือนแล้ว' : st) + '</span>';
+      else if (rule) badge = '<span class="badge ok">' + icon('check') + 'ปกติ</span>';
+      else badge = '<span class="badge none">-</span>';
+      h += '<tr' + (bad.size ? ' class="is-bad"' : '') + '><td class="num">' + esc(r.date) + '</td><td>' + esc(r.location) + '</td>'
+        + cell('temp08', '°C') + cell('humid08', '%') + cell('temp15', '°C') + cell('humid15', '%')
+        + '<td>' + esc(r.user) + '</td><td>' + badge + '</td></tr>';
+    });
+    $('tbody').innerHTML = h;
+  }
+
+  /* ======================== เริ่มทำงาน ======================== */
+  buildControls();
+  readUrl();
+  $('selYear').value = state.year; $('selMonth').value = state.month;
+  fillLocations();
+  bindChart($('chT')); bindChart($('chH'));
+  if (ro) { ro.observe($('chT')); ro.observe($('chH')); }
+  syncUrl();
+  load(false);
+})();
+</script>
+</body>
+</html>
