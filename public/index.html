@@ -212,6 +212,61 @@ td.v.bad { color: var(--bad); font-weight: 700; }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
+
+/* ===== Report (หน้าจอ: กล่องตั้งค่า / พิมพ์: เอกสาร A4) ===== */
+.dlg-back { position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(16, 24, 40, .55); }
+.dlg-back[hidden] { display: none; }
+.dlg { width: min(560px, 100%); max-height: 92dvh; overflow: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); padding: 1.25rem; }
+.dlg h2 { margin-bottom: .25rem; }
+.dlg .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .75rem; }
+.dlg .full { grid-column: 1 / -1; }
+.dlg input[type=date], .dlg input[type=text] { width: 100%; min-height: 48px; padding: 0 .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+.dlg-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 1.25rem; }
+.dlg .hint { margin-top: .5rem; font-size: .8125rem; color: var(--muted); }
+.dlg .prog { margin-top: .75rem; font-size: .875rem; font-weight: 500; min-height: 1.4rem; }
+.dlg .prog.err { color: var(--bad); }
+@media (max-width: 480px) { .dlg .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+#reportRoot { display: none; }
+.rp-page { width: 210mm; min-height: 297mm; padding: 14mm 14mm 16mm; margin: 0 auto; background: #fff; color: #000; font: 400 10.5pt/1.45 "TH Sarabun New", "Sarabun", "Noto Sans Thai", "Leelawadee UI", "Segoe UI", system-ui, sans-serif; position: relative; page-break-after: always; break-after: page; }
+.rp-page:last-child { page-break-after: auto; break-after: auto; }
+.rp-head { text-align: center; border-bottom: 2px solid #1E3A8A; padding-bottom: 3mm; margin-bottom: 4mm; }
+.rp-org { font-size: 11pt; font-weight: 700; color: #1E3A8A; }
+.rp-title { font-size: 15pt; font-weight: 700; margin-top: 1mm; }
+.rp-sub { font-size: 10.5pt; margin-top: 1mm; }
+.rp-meta { display: flex; justify-content: space-between; font-size: 9.5pt; margin-bottom: 3mm; }
+.rp-h3 { font-size: 11.5pt; font-weight: 700; margin: 4mm 0 2mm; padding-left: 2.5mm; border-left: 3mm solid #1E3A8A; }
+.rp-sum { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-bottom: 3mm; }
+.rp-box { border: .3mm solid #475467; padding: 2mm 2.5mm; text-align: center; }
+.rp-box b { display: block; font-size: 15pt; font-variant-numeric: tabular-nums; }
+.rp-box span { font-size: 9pt; }
+.rp-box.bad { border-color: #951A12; color: #951A12; }
+.rp-tbl { width: 100%; min-width: 0; border-collapse: collapse; font-size: 9pt; page-break-inside: auto; }
+.rp-tbl th, .rp-tbl td { border: .25mm solid #344054; padding: 1mm 1.5mm; text-align: center; white-space: normal; background: transparent; position: static; font-size: 9pt; }
+.rp-tbl thead th { background: #E3EAFB; font-weight: 700; }
+.rp-tbl td.l { text-align: left; }
+.rp-tbl tr { page-break-inside: avoid; break-inside: avoid; }
+.rp-tbl thead { display: table-header-group; }
+.rp-tbl td.bad { color: #951A12; font-weight: 700; background: #FEF3F2; }
+.rp-tbl tr.tot td { background: #F2F4F8; font-weight: 700; }
+.rp-chart { margin: 2mm 0 3mm; border: .25mm solid #98A2B3; padding: 1.5mm; page-break-inside: avoid; break-inside: avoid; }
+.rp-chart svg { display: block; width: 100%; height: auto; }
+.rp-chart .t { font-size: 9.5pt; font-weight: 700; margin-bottom: 1mm; }
+.rp-note { font-size: 8.5pt; color: #344054; margin-top: 2mm; }
+.rp-sign { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 12mm; text-align: center; font-size: 10pt; page-break-inside: avoid; break-inside: avoid; }
+.rp-sign div { padding-top: 14mm; }
+.rp-foot { position: absolute; left: 14mm; right: 14mm; bottom: 7mm; display: flex; justify-content: space-between; font-size: 8pt; color: #475467; border-top: .2mm solid #98A2B3; padding-top: 1mm; }
+.rp-ok { color: #0B5D3B; font-weight: 700; }
+
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  body > *:not(#reportRoot) { display: none !important; }
+  #reportRoot { display: block !important; }
+  .rp-page { margin: 0; box-shadow: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
 </style>
 </head>
@@ -229,6 +284,7 @@ footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
     <symbol id="i-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8M8 9h2"/></symbol>
     <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
   </defs>
 </svg>
@@ -259,6 +315,7 @@ footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
       </p>
       <div class="hero-actions">
         <button id="refreshBtn" class="btn btn-primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>รีเฟรชข้อมูล</button>
+        <button id="reportBtn" class="btn btn-ghost" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>รายงาน / พิมพ์ / PDF</button>
       </div>
     </div>
 
@@ -336,6 +393,38 @@ footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
 
 </div>
 </main>
+
+
+<div id="rpDlg" class="dlg-back" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rpH">
+    <h2 id="rpH">ออกรายงาน</h2>
+    <p class="small muted">รูปแบบรายงานราชการ A4 (ตาราง + กราฟ) กด "พิมพ์ / บันทึกเป็น PDF" แล้วเลือกปลายทาง "บันทึกเป็น PDF"</p>
+    <div class="grid2">
+      <div class="field full"><label for="rpType">ประเภทรายงาน</label>
+        <select id="rpType">
+          <option value="daily">รายงานประจำวัน (ทุกจุดในวันที่เลือก)</option>
+          <option value="monthly">รายงานประจำเดือน (ตามเดือนที่เลือกบนหน้าจอ)</option>
+          <option value="fiscal">สรุปประจำปีงบประมาณ (1 ต.ค. – 30 ก.ย.)</option>
+          <option value="range">กำหนดช่วงวันที่เอง</option>
+        </select></div>
+      <div class="field" id="rpFDay"><label for="rpDate">วันที่</label><input id="rpDate" type="date"></div>
+      <div class="field" id="rpFFy" hidden><label for="rpFy">ปีงบประมาณ (พ.ศ.)</label><select id="rpFy"></select></div>
+      <div class="field" id="rpFFrom" hidden><label for="rpFrom">ตั้งแต่วันที่</label><input id="rpFrom" type="date"></div>
+      <div class="field" id="rpFTo" hidden><label for="rpTo">ถึงวันที่</label><input id="rpTo" type="date"></div>
+      <div class="field full"><label for="rpScope">ขอบเขตจุดตรวจวัด</label>
+        <select id="rpScope"><option value="all">ทุกจุด</option><option value="loc">เฉพาะจุดที่เลือกบนหน้าจอ</option></select></div>
+      <div class="field"><label for="rpWho">ผู้จัดทำ</label><input id="rpWho" type="text" maxlength="60" placeholder="ชื่อ-สกุล"></div>
+      <div class="field"><label for="rpPos">ตำแหน่ง</label><input id="rpPos" type="text" maxlength="60" placeholder="เช่น เภสัชกรชำนาญการ"></div>
+    </div>
+    <p class="hint">ปีงบประมาณและช่วงวันที่ต้องดึงข้อมูลหลายเดือน (ใช้แคชเดิม จึงเร็วหลังครั้งแรก)</p>
+    <p id="rpProg" class="prog" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button id="rpCancel" class="btn btn-ghost" type="button">ปิด</button>
+      <button id="rpGo" class="btn btn-primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>พิมพ์ / บันทึกเป็น PDF</button>
+    </div>
+  </div>
+</div>
+<div id="reportRoot" aria-hidden="true"></div>
 
 <footer><div class="wrap"><p> 2023 TNP DEVELOP AND COOPERATE BY SOBPRAB PHARMACY SECTION </p></div></footer>
 
@@ -807,6 +896,309 @@ footer { padding-block: 1.5rem 3rem; color: var(--muted); font-size: .875rem; }
     });
     $('tbody').innerHTML = h;
   }
+
+
+  /* ======================== รายงาน A4 / พิมพ์ / PDF ======================== */
+  var RP_ORG = 'โรงพยาบาลสบปราบ กลุ่มงานเภสัชกรรมฯ';
+  var RP_TYPE_NAME = { room: 'ห้อง/คลัง', fridge: 'ตู้เย็น', freezer: 'ตู้แช่แข็ง' };
+
+  function ymd(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function todayISO() { var d = new Date(); return ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+  function thDate(iso) { var p = iso.split('-'); return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + (Number(p[0]) + 543); }
+  function thDateShort(iso) { var p = iso.split('-'); return pad2(Number(p[2])) + '/' + p[1] + '/' + (Number(p[0]) + 543); }
+  function currentFiscalBE() { var d = new Date(), y = d.getFullYear() + (d.getMonth() >= 9 ? 1 : 0); return y + 543; }
+  function monthsBetween(from, to) {
+    var out = [], y = Number(from.slice(0, 4)), m = Number(from.slice(5, 7)), ey = Number(to.slice(0, 4)), em = Number(to.slice(5, 7));
+    while (y < ey || (y === ey && m <= em)) { out.push({ y: String(y), m: pad2(m) }); m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+
+  /* ดึงข้อมูลหลายเดือน (ใช้แคชในเครื่อง + จำกัดการยิงพร้อมกัน) */
+  async function getMonthPayload(y, m) {
+    if (y === state.year && m === state.month && state.rows.length) return { rows: state.rows, locations: state.locations };
+    var c = readLocal(y, m), past = (y + '-' + m) < currentYM();
+    if (c && ((past && Date.now() - c.t < 6 * 3600000) || Date.now() - c.t < 120000)) return c.payload;
+    try { var d = await fetchMonth(y, m, false, loadSeq); writeLocal(y, m, d); return d; }
+    catch (e) { if (c) return c.payload; throw e; }
+  }
+  async function collectRows(from, to, onProg) {
+    var ms = monthsBetween(from, to), rows = [], locs = null, done = 0, i = 0, CONC = 3;
+    async function worker() {
+      while (i < ms.length) {
+        var k = i++, d = await getMonthPayload(ms[k].y, ms[k].m);
+        ms[k].rows = d.rows || []; if (!locs && Array.isArray(d.locations) && d.locations.length) locs = d.locations;
+        onProg && onProg(++done, ms.length);
+      }
+    }
+    var ws = []; for (var w = 0; w < Math.min(CONC, ms.length); w++) ws.push(worker());
+    await Promise.all(ws);
+    ms.forEach(function (x) { rows = rows.concat(x.rows); });
+    rows = dedupeRows(rows).rows.filter(function (r) { return r.date >= from && r.date <= to; });
+    return { rows: rows, locations: locs || state.locations };
+  }
+
+  /* ---- สถิติต่อจุด ---- */
+  function statsFor(rows, loc) {
+    var rule = loc, o = { name: loc.name, type: loc.type, days: 0, reads: 0, bad: 0, T: { v: [] }, H: { v: [] }, exc: [] };
+    rows.forEach(function (r) {
+      if (r.location !== loc.name) return;
+      o.days++;
+      var ev = evaluateRow(r, rule);
+      READINGS.forEach(function (rd) {
+        var v = r[rd.key]; if (!isNum(v)) return; v = Number(v);
+        (rd.metric === 'T' ? o.T : o.H).v.push(v);
+        if (limitsFor(rule, rd.metric)) o.reads++;
+      });
+      ev.forEach(function (info, key) { o.bad++; o.exc.push({ date: r.date, info: info, value: r[key] }); });
+    });
+    ['T', 'H'].forEach(function (k) {
+      var v = o[k].v; o[k].n = v.length;
+      o[k].min = v.length ? Math.min.apply(null, v) : null; o[k].max = v.length ? Math.max.apply(null, v) : null;
+      o[k].avg = v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
+    });
+    o.pct = o.reads ? 100 * (o.reads - o.bad) / o.reads : null;
+    return o;
+  }
+  function f1(v) { return v === null || v === undefined ? '-' : Number(v).toFixed(1); }
+
+  /* ---- กราฟ SVG สำหรับพิมพ์ (สีตายตัว ไม่พึ่ง CSS ตัวแปร) ---- */
+  function rpLineChart(title, labels, series, limit, unit) {
+    var W = 720, H = 170, m = { l: 40, r: 10, t: 10, b: 24 }, iw = W - m.l - m.r, ih = H - m.t - m.b, n = labels.length, lo = Infinity, hi = -Infinity, any = false;
+    series.forEach(function (s) { s.values.forEach(function (v) { if (v !== null) { any = true; lo = Math.min(lo, v); hi = Math.max(hi, v); } }); });
+    if (!any || !n) return '';
+    if (limit) { lo = Math.min(lo, limit.min); hi = Math.max(hi, limit.max); }
+    if (lo === hi) { lo -= 1; hi += 1; }
+    var step = niceStep((hi - lo) * 1.1 / 4), d0 = Math.floor((lo - (hi - lo) * .04) / step) * step, d1 = Math.ceil((hi + (hi - lo) * .04) / step) * step;
+    var xAt = function (i) { return m.l + (i + .5) * iw / n; }, yAt = function (v) { return m.t + ih - (v - d0) / (d1 - d0) * ih; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, Noto Sans Thai, Leelawadee UI, sans-serif">', t;
+    for (t = d0; t <= d1 + step / 2; t += step) { var y = yAt(t).toFixed(1); s += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y + '" y2="' + y + '" stroke="#D0D5DD" stroke-width=".7"/><text x="' + (m.l - 5) + '" y="' + (Number(y) + 3) + '" text-anchor="end" font-size="9" fill="#344054">' + (Math.round(t * 100) / 100) + '</text>'; }
+    s += '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + (m.t + ih) + '" y2="' + (m.t + ih) + '" stroke="#344054"/>';
+    var every = Math.max(1, Math.ceil(22 / (iw / n)));
+    labels.forEach(function (lb, i) { if (i % every === 0) s += '<text x="' + xAt(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9" fill="#344054">' + esc(lb) + '</text>'; });
+    if (limit) {
+      var y1 = yAt(limit.max), y2 = yAt(limit.min);
+      s += '<rect x="' + m.l + '" y="' + y1.toFixed(1) + '" width="' + iw + '" height="' + (y2 - y1).toFixed(1) + '" fill="#0B5D3B" fill-opacity=".09"/>'
+        + '<line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y1.toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="#0B5D3B" stroke-dasharray="5 3"/><line x1="' + m.l + '" x2="' + (m.l + iw) + '" y1="' + y2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#0B5D3B" stroke-dasharray="5 3"/>'
+        + '<text x="' + (m.l + iw - 3) + '" y="' + (y1 - 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="#0B5D3B">สูงสุด ' + limit.max + '</text><text x="' + (m.l + iw - 3) + '" y="' + (y2 + 10).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="#0B5D3B">ต่ำสุด ' + limit.min + '</text>';
+    }
+    var cols = ['#1E40AF', '#9A3412'];
+    series.forEach(function (sr, si) {
+      var d = '', pen = false;
+      sr.values.forEach(function (v, i) { if (v === null) { pen = false; return; } d += (pen ? ' L ' : ' M ') + xAt(i).toFixed(1) + ' ' + yAt(v).toFixed(1); pen = true; });
+      s += '<path d="' + d + '" fill="none" stroke="' + cols[si] + '" stroke-width="1.6"' + (si ? ' stroke-dasharray="5 3"' : '') + ' stroke-linejoin="round"/>';
+    });
+    var r = iw / n < 10 ? 2 : 3;
+    series.forEach(function (sr, si) {
+      sr.values.forEach(function (v, i) {
+        if (v === null) return;
+        var x = xAt(i), y = yAt(v), bad = limit && (v > limit.max || v < limit.min);
+        if (bad) s += '<path d="M' + x.toFixed(1) + ' ' + (y - 5).toFixed(1) + ' L' + (x + 5).toFixed(1) + ' ' + y.toFixed(1) + ' L' + x.toFixed(1) + ' ' + (y + 5).toFixed(1) + ' L' + (x - 5).toFixed(1) + ' ' + y.toFixed(1) + 'Z" fill="#fff" stroke="#951A12" stroke-width="1.8"/>';
+        else if (si === 0) s += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + cols[0] + '"/>';
+        else s += '<rect x="' + (x - r).toFixed(1) + '" y="' + (y - r).toFixed(1) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="' + cols[1] + '"/>';
+      });
+    });
+    s += '<g font-size="9" fill="#000"><line x1="' + m.l + '" x2="' + (m.l + 18) + '" y1="7" y2="7" stroke="' + cols[0] + '" stroke-width="1.6"/><text x="' + (m.l + 22) + '" y="10">เช้า 08:00</text><line x1="' + (m.l + 85) + '" x2="' + (m.l + 103) + '" y1="7" y2="7" stroke="' + cols[1] + '" stroke-width="1.6" stroke-dasharray="5 3"/><text x="' + (m.l + 107) + '" y="10">บ่าย 15:00</text><path d="M' + (m.l + 175) + ' 3 l4 4 l-4 4 l-4 -4Z" fill="#fff" stroke="#951A12" stroke-width="1.5"/><text x="' + (m.l + 183) + '" y="10">นอกเกณฑ์</text></g>';
+    return '<div class="rp-chart"><div class="t">' + esc(title) + ' (' + esc(unit) + ')</div>' + s + '</svg></div>';
+  }
+  function rpBarChart(title, items, unit) { /* items: [{label, value, bad}] */
+    var W = 720, rowH = 15, H = 14 + items.length * rowH + 6, lw = 190, iw = W - lw - 60, mx = 0;
+    items.forEach(function (it) { mx = Math.max(mx, it.value); }); if (!mx) mx = 1;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Sarabun, Noto Sans Thai, Leelawadee UI, sans-serif">';
+    items.forEach(function (it, i) {
+      var y = 8 + i * rowH, w = Math.max(it.value ? 1.5 : 0, it.value / mx * iw);
+      s += '<text x="' + (lw - 6) + '" y="' + (y + 10) + '" text-anchor="end" font-size="9.5" fill="#000">' + esc(it.label) + '</text><rect x="' + lw + '" y="' + y + '" width="' + iw + '" height="10" fill="#F2F4F8"/><rect x="' + lw + '" y="' + y + '" width="' + w.toFixed(1) + '" height="10" fill="' + (it.bad ? '#951A12' : '#0B5D3B') + '"/><text x="' + (lw + iw + 5) + '" y="' + (y + 9) + '" font-size="9.5" fill="#000">' + esc(it.text) + '</text>';
+    });
+    return '<div class="rp-chart"><div class="t">' + esc(title) + ' (' + esc(unit) + ')</div>' + s + '</svg></div>';
+  }
+
+  /* ---- ประกอบหน้า ---- */
+  var RP_ROWS_PER_PAGE = 34;
+  function rpPageWrap(inner, ctx, no, total) {
+    return '<section class="rp-page">' + inner + '<div class="rp-foot"><span>' + esc(RP_ORG) + ' | ' + esc(ctx.title) + '</span><span>พิมพ์เมื่อ ' + esc(ctx.printed) + ' | หน้า ' + no + '/' + total + '</span></div></section>';
+  }
+  function rpHeader(ctx) {
+    return '<div class="rp-head"><div class="rp-org">' + esc(RP_ORG) + '</div><div class="rp-title">' + esc(ctx.title) + '</div><div class="rp-sub">' + esc(ctx.period) + '</div></div>'
+      + '<div class="rp-meta"><span>ขอบเขต: ' + esc(ctx.scope) + '</span><span>จำนวนจุดตรวจวัด ' + ctx.locCount + ' จุด | ข้อมูล ' + ctx.rowCount + ' รายการ</span></div>';
+  }
+  function rpSignBlock(ctx) {
+    var who = ctx.who ? '(' + esc(ctx.who) + ')' : '(................................)', pos = ctx.pos ? esc(ctx.pos) : 'ผู้จัดทำรายงาน';
+    return '<div class="rp-sign"><div>ลงชื่อ ..............................<br>' + who + '<br>' + pos + '</div><div>ลงชื่อ ..............................<br>(................................)<br>ผู้ตรวจสอบ</div><div>ลงชื่อ ..............................<br>(................................)<br>หัวหน้ากลุ่มงานเภสัชกรรมฯ</div></div>';
+  }
+  function rpSummaryBoxes(all) {
+    var reads = 0, bad = 0, days = {}, locBad = 0;
+    all.forEach(function (o) { reads += o.reads; bad += o.bad; if (o.bad) locBad++; o.dates && Object.keys(o.dates).forEach(function (d) { days[d] = 1; }); });
+    var pct = reads ? (100 * (reads - bad) / reads).toFixed(1) + '%' : '-';
+    return '<div class="rp-sum"><div class="rp-box"><b>' + reads + '</b><span>ค่าที่ตรวจสอบ</span></div><div class="rp-box' + (bad ? ' bad' : '') + '"><b>' + bad + '</b><span>ค่านอกเกณฑ์</span></div><div class="rp-box"><b>' + pct + '</b><span>ร้อยละที่อยู่ในเกณฑ์</span></div><div class="rp-box' + (locBad ? ' bad' : '') + '"><b>' + locBad + '/' + all.length + '</b><span>จุดที่พบค่านอกเกณฑ์</span></div></div>';
+  }
+  function rpCriteria(l) {
+    var t = limitsFor(l, 'T'), h = limitsFor(l, 'H');
+    return (t ? t.min + ' ถึง ' + t.max + ' °C' : '-') + (h ? ' / ' + h.min + ' ถึง ' + h.max + ' %' : '');
+  }
+  function rpSummaryTable(all) {
+    var h = '<table class="rp-tbl"><thead><tr><th rowspan="2">จุดตรวจวัด</th><th rowspan="2">เกณฑ์ปกติ</th><th rowspan="2">วันที่บันทึก</th><th colspan="3">อุณหภูมิ (°C)</th><th colspan="3">ความชื้น (%)</th><th rowspan="2">นอกเกณฑ์ (ค่า)</th><th rowspan="2">ในเกณฑ์ (ร้อยละ)</th></tr><tr><th>ต่ำสุด</th><th>สูงสุด</th><th>เฉลี่ย</th><th>ต่ำสุด</th><th>สูงสุด</th><th>เฉลี่ย</th></tr></thead><tbody>';
+    var tr = 0, tb = 0;
+    all.forEach(function (o) {
+      tr += o.reads; tb += o.bad;
+      h += '<tr><td class="l">' + esc(o.name) + '</td><td>' + esc(rpCriteria(o.rule)) + '</td><td>' + o.days + '</td><td>' + f1(o.T.min) + '</td><td>' + f1(o.T.max) + '</td><td>' + f1(o.T.avg) + '</td><td>' + f1(o.H.min) + '</td><td>' + f1(o.H.max) + '</td><td>' + f1(o.H.avg) + '</td><td' + (o.bad ? ' class="bad"' : '') + '>' + o.bad + '</td><td>' + (o.pct === null ? '-' : o.pct.toFixed(1)) + '</td></tr>';
+    });
+    h += '<tr class="tot"><td class="l" colspan="9">รวมทั้งสิ้น</td><td>' + tb + '</td><td>' + (tr ? (100 * (tr - tb) / tr).toFixed(1) : '-') + '</td></tr></tbody></table>';
+    return h;
+  }
+  function rpExcTable(all) {
+    var items = [];
+    all.forEach(function (o) { o.exc.forEach(function (e) { items.push({ loc: o.name, e: e }); }); });
+    items.sort(function (a, b) { return a.e.date < b.e.date ? -1 : a.e.date > b.e.date ? 1 : 0; });
+    if (!items.length) return '<p class="rp-ok">ไม่พบค่านอกเกณฑ์ในช่วงเวลาที่รายงาน</p>';
+    var h = '<table class="rp-tbl"><thead><tr><th style="width:8%">ลำดับ</th><th>วันที่</th><th>จุดตรวจวัด</th><th>รายการ</th><th>ค่าที่วัดได้</th><th>เกณฑ์</th><th>ส่วนต่าง</th></tr></thead><tbody>';
+    items.slice(0, 120).forEach(function (it, i) {
+      var rd = it.e.info.reading, u = unitOf(rd.metric);
+      h += '<tr><td>' + (i + 1) + '</td><td>' + thDateShort(it.e.date) + '</td><td class="l">' + esc(it.loc) + '</td><td>' + esc(rd.label) + '</td><td class="bad">' + f1(it.e.value) + ' ' + u + '</td><td>' + it.e.info.lim.min + ' ถึง ' + it.e.info.lim.max + ' ' + u + '</td><td>' + (it.e.info.dir === 'high' ? 'สูงกว่า ' : 'ต่ำกว่า ') + it.e.info.delta + ' ' + u + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (items.length > 120) h += '<p class="rp-note">แสดง 120 รายการแรกจากทั้งหมด ' + items.length + ' รายการ</p>';
+    return h;
+  }
+  /* ตารางข้อมูลรายวัน (แบ่งหน้าอัตโนมัติ) */
+  function rpDetailPages(rowsSorted, ruleOf, withLoc) {
+    var chunks = [], i;
+    for (i = 0; i < rowsSorted.length; i += RP_ROWS_PER_PAGE) chunks.push(rowsSorted.slice(i, i + RP_ROWS_PER_PAGE));
+    return chunks.map(function (ch, ci) {
+      var h = '<div class="rp-h3">ตารางบันทึกข้อมูล' + (chunks.length > 1 ? ' (ต่อ ' + (ci + 1) + '/' + chunks.length + ')' : '') + '</div><table class="rp-tbl"><thead><tr><th>วันที่</th>' + (withLoc ? '<th>จุดตรวจวัด</th>' : '') + '<th>อุณหภูมิ 08:00</th><th>ความชื้น 08:00</th><th>อุณหภูมิ 15:00</th><th>ความชื้น 15:00</th><th>ผู้บันทึก</th><th>สถานะ</th></tr></thead><tbody>';
+      ch.forEach(function (r) {
+        var ev = evaluateRow(r, ruleOf(r.location));
+        function c(k, u) { var v = r[k]; if (!isNum(v)) return '<td>-</td>'; return '<td' + (ev.has(k) ? ' class="bad"' : '') + '>' + f1(v) + ' ' + u + (ev.has(k) ? (ev.get(k).dir === 'high' ? ' ▲' : ' ▼') : '') + '</td>'; }
+        h += '<tr><td>' + thDateShort(r.date) + '</td>' + (withLoc ? '<td class="l">' + esc(r.location) + '</td>' : '') + c('temp08', '°C') + c('humid08', '%') + c('temp15', '°C') + c('humid15', '%') + '<td>' + esc(r.user || '-') + '</td><td' + (ev.size ? ' class="bad"' : '') + '>' + (ev.size ? 'นอกเกณฑ์' : (ruleOf(r.location) ? 'ปกติ' : '-')) + '</td></tr>';
+      });
+      return h + '</tbody></table>' + (ci === chunks.length - 1 ? '<p class="rp-note">หมายเหตุ: ▲ สูงกว่าเกณฑ์ ▼ ต่ำกว่าเกณฑ์ ตัวอักษรสีแดงคือค่านอกเกณฑ์ปกติ</p>' : '');
+    });
+  }
+
+  function buildReport(opt, data) {
+    var locs = data.locations, ruleOf = function (n) { for (var i = 0; i < locs.length; i++) if (locs[i].name === n) return locs[i]; return null; };
+    var targets = opt.scope === 'loc' ? locs.filter(function (l) { return l.name === state.loc; }) : locs;
+    var names = {}; targets.forEach(function (l) { names[l.name] = 1; });
+    var rows = data.rows.filter(function (r) { return names[r.location]; });
+    rows.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.location < b.location ? -1 : 1); });
+    var all = targets.map(function (l) { var o = statsFor(rows, l); o.rule = l; o.dates = {}; rows.forEach(function (r) { if (r.location === l.name) o.dates[r.date] = 1; }); return o; });
+    var ctx = {
+      title: opt.type === 'daily' ? 'รายงานผลการติดตามอุณหภูมิและความชื้นสัมพัทธ์ ประจำวัน' : opt.type === 'monthly' ? 'รายงานผลการติดตามอุณหภูมิและความชื้นสัมพัทธ์ ประจำเดือน' : opt.type === 'fiscal' ? 'รายงานสรุปผลการติดตามอุณหภูมิและความชื้นสัมพัทธ์ ประจำปีงบประมาณ ' + opt.fyBE : 'รายงานผลการติดตามอุณหภูมิและความชื้นสัมพัทธ์ ตามช่วงเวลา',
+      period: opt.type === 'daily' ? 'ประจำวันที่ ' + thDate(opt.from) : opt.type === 'monthly' ? 'ประจำเดือน' + MONTHS[Number(opt.from.slice(5, 7)) - 1] + ' พ.ศ. ' + (Number(opt.from.slice(0, 4)) + 543) : 'ตั้งแต่วันที่ ' + thDate(opt.from) + ' ถึงวันที่ ' + thDate(opt.to),
+      scope: opt.scope === 'loc' ? state.loc : 'ทุกจุดตรวจวัด', locCount: targets.length, rowCount: rows.length,
+      printed: thDate(todayISO()), who: opt.who, pos: opt.pos
+    };
+    var pages = [];
+    var head = rpHeader(ctx);
+
+    if (!rows.length) {
+      pages.push(head + '<p class="rp-note" style="font-size:12pt;text-align:center;margin-top:30mm">ไม่พบข้อมูลบันทึกในช่วงเวลาและขอบเขตที่เลือก</p>');
+    } else if (opt.type === 'daily') {
+      var p1 = head + rpSummaryBoxes(all) + '<div class="rp-h3">ข้อมูลรายจุด ณ วันที่ ' + thDateShort(opt.from) + '</div>' + rpDetailPages(rows, ruleOf, true)[0].replace(/^<div class="rp-h3">.*?<\/div>/, '');
+      var rest = rows.length > RP_ROWS_PER_PAGE ? rpDetailPages(rows.slice(RP_ROWS_PER_PAGE), ruleOf, true) : [];
+      pages.push(p1);
+      var bars = all.filter(function (o) { return o.T.n; }).map(function (o) { return { label: o.name, value: o.T.avg === null ? 0 : Math.abs(o.T.avg), text: f1(o.T.avg) + ' °C' + (o.bad ? ' (นอกเกณฑ์ ' + o.bad + ')' : ''), bad: o.bad > 0 }; });
+      pages.push(head + '<div class="rp-h3">กราฟเปรียบเทียบอุณหภูมิเฉลี่ยรายจุด</div>' + rpBarChart('อุณหภูมิเฉลี่ยของวัน (ค่าสัมบูรณ์ เพื่อเปรียบเทียบ)', bars, '°C') + '<div class="rp-h3">รายการค่านอกเกณฑ์</div>' + rpExcTable(all));
+      rest.forEach(function (h) { pages.push(head + h); });
+    } else {
+      pages.push(head + rpSummaryBoxes(all) + '<div class="rp-h3">สรุปสถิติรายจุดตรวจวัด</div>' + rpSummaryTable(all)
+        + '<div class="rp-h3">กราฟร้อยละของค่าที่อยู่ในเกณฑ์ปกติ</div>' + rpBarChart('ร้อยละของค่าที่อยู่ในเกณฑ์ (สีเขียว = ปกติทั้งหมด, สีแดง = พบค่านอกเกณฑ์)', all.map(function (o) { return { label: o.name, value: o.pct === null ? 0 : o.pct, text: o.pct === null ? 'ไม่มีข้อมูล' : o.pct.toFixed(1) + '%', bad: o.bad > 0 }; }), '%'));
+      if (opt.type === 'fiscal' || opt.type === 'range' && monthsBetween(opt.from, opt.to).length > 1) {
+        var ms = monthsBetween(opt.from, opt.to), mi = ms.map(function (x) { var pre = x.y + '-' + x.m, rr = 0, bb = 0; rows.forEach(function (r) { if (r.date.slice(0, 7) === pre) { var rl = ruleOf(r.location); READINGS.forEach(function (rd) { if (isNum(r[rd.key]) && limitsFor(rl, rd.metric)) rr++; }); bb += evaluateRow(r, rl).size; } }); return { label: MONTHS[Number(x.m) - 1] + ' ' + String(Number(x.y) + 543).slice(2), reads: rr, bad: bb }; });
+        var t = '<table class="rp-tbl"><thead><tr><th>เดือน</th><th>ค่าที่ตรวจสอบ</th><th>ค่านอกเกณฑ์</th><th>ในเกณฑ์ (ร้อยละ)</th></tr></thead><tbody>';
+        mi.forEach(function (x) { t += '<tr><td class="l">' + x.label + '</td><td>' + x.reads + '</td><td' + (x.bad ? ' class="bad"' : '') + '>' + x.bad + '</td><td>' + (x.reads ? (100 * (x.reads - x.bad) / x.reads).toFixed(1) : '-') + '</td></tr>'; });
+        t += '</tbody></table>';
+        pages.push(head + '<div class="rp-h3">แนวโน้มค่านอกเกณฑ์รายเดือน</div>' + rpBarChart('จำนวนค่านอกเกณฑ์รายเดือน', mi.map(function (x) { return { label: x.label, value: x.bad, text: x.bad + ' ค่า', bad: x.bad > 0 }; }), 'ค่า') + t + '<div class="rp-h3">รายการค่านอกเกณฑ์</div>' + rpExcTable(all));
+      }
+      if (opt.type === 'monthly' || (opt.type === 'range' && monthsBetween(opt.from, opt.to).length === 1)) {
+        /* กราฟอุณหภูมิ/ความชื้นรายจุด (รวมจุดละ 1 ช่องกราฟ, 3 จุดต่อหน้า) */
+        var blocks = [];
+        all.forEach(function (o) {
+          if (!o.days) return;
+          var rr = rows.filter(function (r) { return r.location === o.name; }), labels = rr.map(function (r) { return r.date.split('-')[2]; });
+          function nv(k) { return rr.map(function (r) { return isNum(r[k]) ? Number(r[k]) : null; }); }
+          var b = '<div class="rp-h3">' + esc(o.name) + ' <span style="font-weight:400">(เกณฑ์ ' + esc(rpCriteria(o.rule)) + ')</span></div>'
+            + rpLineChart('อุณหภูมิรายวัน', labels, [{ values: nv('temp08') }, { values: nv('temp15') }], limitsFor(o.rule, 'T'), '°C');
+          if (limitsFor(o.rule, 'H') || rr.some(function (r) { return isNum(r.humid08) || isNum(r.humid15); })) b += rpLineChart('ความชื้นสัมพัทธ์รายวัน', labels, [{ values: nv('humid08') }, { values: nv('humid15') }], limitsFor(o.rule, 'H'), '%');
+          blocks.push(b);
+        });
+        var per = 2; for (var bi = 0; bi < blocks.length; bi += per) pages.push(head + blocks.slice(bi, bi + per).join(''));
+        pages.push(head + '<div class="rp-h3">รายการค่านอกเกณฑ์</div>' + rpExcTable(all));
+        var locList = targets.filter(function (l) { return all.filter(function (o) { return o.name === l.name; })[0].days; });
+        locList.forEach(function (l) {
+          rpDetailPages(rows.filter(function (r) { return r.location === l.name; }), ruleOf, false).forEach(function (h, i) { pages.push(head + (i === 0 ? '<div class="rp-h3" style="border-left-color:#0B5D3B">จุดตรวจวัด: ' + esc(l.name) + '</div>' : '') + h); });
+        });
+      } else if (opt.type === 'range' || opt.type === 'fiscal') {
+        /* ช่วงยาว: แนบตารางข้อมูลเฉพาะแถวที่มีค่านอกเกณฑ์ (ลดจำนวนหน้า) */
+        var badRows = rows.filter(function (r) { return evaluateRow(r, ruleOf(r.location)).size; });
+        if (badRows.length) {
+          var dp = rpDetailPages(badRows.slice(0, 300), ruleOf, true);
+          dp.forEach(function (h) { pages.push(head + h.replace('ตารางบันทึกข้อมูล', 'ตารางข้อมูลวันที่พบค่านอกเกณฑ์')); });
+        }
+      }
+    }
+    if (pages.length) pages[pages.length - 1] += rpSignBlock(ctx);
+    return pages.map(function (p, i) { return rpPageWrap(p, ctx, i + 1, pages.length); }).join('');
+  }
+
+  /* ---- UI ---- */
+  var rpBusy = false;
+  function rpSync() {
+    var t = $('rpType').value;
+    $('rpFDay').hidden = t !== 'daily'; $('rpFFy').hidden = t !== 'fiscal'; $('rpFFrom').hidden = $('rpFTo').hidden = t !== 'range';
+  }
+  function rpOpen() {
+    var fy = currentFiscalBE(), h = '', y;
+    for (y = fy; y >= 2568; y--) h += '<option value="' + y + '">' + y + ' (' + '1 ต.ค. ' + (y - 544) + ' – 30 ก.ย. ' + (y - 543) + ')</option>';
+    $('rpFy').innerHTML = h;
+    if (!$('rpDate').value) $('rpDate').value = todayISO();
+    if (!$('rpFrom').value) { $('rpFrom').value = state.year + '-' + state.month + '-01'; $('rpTo').value = todayISO(); }
+    try { $('rpWho').value = localStorage.getItem('tmd:rp:who') || ''; $('rpPos').value = localStorage.getItem('tmd:rp:pos') || ''; } catch (e) {}
+    $('rpProg').textContent = ''; $('rpProg').className = 'prog';
+    rpSync(); $('rpDlg').hidden = false; $('rpType').focus();
+  }
+  function rpClose() { if (rpBusy) return; $('rpDlg').hidden = true; $('reportBtn').focus(); }
+  function rpFail(msg) { $('rpProg').className = 'prog err'; $('rpProg').textContent = msg; }
+
+  async function rpRun() {
+    if (rpBusy) return;
+    var t = $('rpType').value, o = { type: t, scope: $('rpScope').value, who: $('rpWho').value.trim(), pos: $('rpPos').value.trim() };
+    try { localStorage.setItem('tmd:rp:who', o.who); localStorage.setItem('tmd:rp:pos', o.pos); } catch (e) {}
+    if (t === 'daily') {
+      o.from = o.to = $('rpDate').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(o.from)) return rpFail('กรุณาเลือกวันที่');
+    } else if (t === 'monthly') {
+      o.from = state.year + '-' + state.month + '-01'; o.to = state.year + '-' + state.month + '-31';
+    } else if (t === 'fiscal') {
+      o.fyBE = Number($('rpFy').value); o.from = (o.fyBE - 544) + '-10-01'; o.to = (o.fyBE - 543) + '-09-30';
+    } else {
+      o.from = $('rpFrom').value; o.to = $('rpTo').value;
+      if (!o.from || !o.to) return rpFail('กรุณาเลือกช่วงวันที่ให้ครบ');
+      if (o.from > o.to) return rpFail('วันที่เริ่มต้องไม่หลังวันที่สิ้นสุด');
+      if (monthsBetween(o.from, o.to).length > 24) return rpFail('เลือกช่วงได้ไม่เกิน 24 เดือน');
+    }
+    var cap = todayISO(); if (o.to > cap && t !== 'monthly') o.to = cap;
+    if (o.from > o.to) return rpFail('ช่วงที่เลือกยังไม่มีข้อมูล (เป็นวันในอนาคต)');
+    rpBusy = true; $('rpGo').disabled = true; $('rpCancel').disabled = true; $('rpProg').className = 'prog';
+    try {
+      var data = await collectRows(o.from, o.to, function (d, n) { $('rpProg').textContent = 'กำลังรวบรวมข้อมูล ' + d + '/' + n + ' เดือน'; });
+      $('reportRoot').innerHTML = buildReport(o, data);
+      $('rpProg').textContent = 'สร้างรายงานแล้ว กำลังเปิดหน้าต่างพิมพ์';
+      var oldTitle = document.title;
+      document.title = 'รายงาน-' + (t === 'daily' ? o.from : t === 'monthly' ? o.from.slice(0, 7) : t === 'fiscal' ? 'ปีงบ' + o.fyBE : o.from + '_' + o.to);
+      var restore = function () { document.title = oldTitle; window.removeEventListener('afterprint', restore); };
+      window.addEventListener('afterprint', restore);
+      await sleep(150);
+      window.print();
+      $('rpProg').textContent = 'เสร็จแล้ว หากไม่เห็นหน้าต่างพิมพ์ ให้กดอีกครั้ง';
+    } catch (e) {
+      rpFail('สร้างรายงานไม่สำเร็จ: ' + (e && e.message || 'ไม่ทราบสาเหตุ'));
+    } finally { rpBusy = false; $('rpGo').disabled = false; $('rpCancel').disabled = false; }
+  }
+  $('reportBtn').addEventListener('click', rpOpen);
+  $('rpCancel').addEventListener('click', rpClose);
+  $('rpGo').addEventListener('click', rpRun);
+  $('rpType').addEventListener('change', rpSync);
+  $('rpDlg').addEventListener('click', function (e) { if (e.target === this) rpClose(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rpDlg').hidden) rpClose(); });
 
   /* ======================== เริ่มทำงาน ======================== */
   buildControls();
