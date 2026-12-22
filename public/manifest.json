@@ -1,0 +1,51 @@
+{
+  "id": "/",
+  "name": "ระบบติดตามอุณหภูมิและความชื้นสัมพัทธ์ ห้องยา รพ.สบปราบ",
+  "short_name": "ห้องยา รพ.สบปราบ",
+  "description": "แดชบอร์ดติดตามอุณหภูมิและความชื้นสัมพัทธ์ของคลังยา ตู้เย็น และตู้แช่แข็งวัคซีน กลุ่มงานเภสัชกรรมฯ โรงพยาบาลสบปราบ",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#1E40AF",
+  "background_color": "#F5F6F8",
+  "lang": "th",
+  "dir": "ltr",
+  "categories": ["medical", "health", "productivity"],
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "label": "หน้าหลัก แดชบอร์ดอุณหภูมิและความชื้นสัมพัทธ์",
+      "form_factor": "narrow"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
